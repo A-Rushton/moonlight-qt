@@ -1099,6 +1099,17 @@ bool Session::validateLaunch(SDL_Window* testWindow)
         emitLaunchWarning(tr("Your selection to enable remote desktop mouse mode may cause problems in games."));
     }
 
+    if (!m_Computer->apolloHost.virtualDisplayDriverReady()) {
+        emitLaunchWarning(tr("Apollo's virtual display driver isn't working on %1, so the stream will show a physical monitor. Its resolution and shape may not match this display.")
+                          .arg(m_Computer->name));
+    }
+
+    QStringList missingInput = m_Computer->apolloHost.missingInput();
+    if (!missingInput.isEmpty()) {
+        emitLaunchWarning(tr("%1 hasn't given this device %2, so that input will be ignored. Grant it under PIN > Device Management in Apollo's web UI.")
+                          .arg(m_Computer->name, missingInput.join(", ")));
+    }
+
     if (m_Preferences->videoDecoderSelection == StreamingPreferences::VDS_FORCE_SOFTWARE) {
         emitLaunchWarning(tr("Your settings selection to force software decoding may cause poor streaming performance."));
     }
@@ -1760,7 +1771,13 @@ bool Session::startConnectionAsync()
                       !m_Preferences->multiController,
                       rtspSessionUrl);
     } catch (const GfeHttpResponseException& e) {
-        emit displayLaunchError(tr("Host returned error: %1").arg(e.toQString()));
+        QString deniedMessage;
+        if (e.getStatusCode() == 403) {
+            deniedMessage = m_Computer->apolloHost.permissionDeniedMessage(
+                        m_Computer->currentGameId != 0 ? ApolloHostInfo::Action::Resume : ApolloHostInfo::Action::Launch,
+                        m_Computer->name);
+        }
+        emit displayLaunchError(!deniedMessage.isEmpty() ? deniedMessage : tr("Host returned error: %1").arg(e.toQString()));
         return false;
     } catch (const QtNetworkReplyException& e) {
         emit displayLaunchError(e.toQString());
