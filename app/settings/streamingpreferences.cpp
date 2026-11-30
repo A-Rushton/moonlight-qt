@@ -46,6 +46,7 @@
 #define SER_SHOWPERFOVERLAY "showperfoverlay"
 #define SER_SWAPMOUSEBUTTONS "swapmousebuttons"
 #define SER_MUTEONFOCUSLOSS "muteonfocusloss"
+#define SER_APOLLOCLIPBOARDSYNC "apolloclipboardsync"
 #define SER_ENABLEMIC "enablemic"
 #define SER_MICAEC "micaec"
 #define SER_MICNS "micns"
@@ -152,6 +153,7 @@ void StreamingPreferences::reload()
     packetSize = settings.value(SER_PACKETSIZE, 0).toInt();
     swapMouseButtons = settings.value(SER_SWAPMOUSEBUTTONS, false).toBool();
     muteOnFocusLoss = settings.value(SER_MUTEONFOCUSLOSS, false).toBool();
+    apolloClipboardSync = settings.value(SER_APOLLOCLIPBOARDSYNC, true).toBool();
     enableMicrophone = settings.value(SER_ENABLEMIC, false).toBool();
     micEchoCancellation = settings.value(SER_MICAEC, true).toBool();
     micNoiseSuppression = settings.value(SER_MICNS, true).toBool();
@@ -369,6 +371,7 @@ void StreamingPreferences::save()
     settings.setValue(SER_DEFAULTVER, CURRENT_DEFAULT_VER);
     settings.setValue(SER_SWAPMOUSEBUTTONS, swapMouseButtons);
     settings.setValue(SER_MUTEONFOCUSLOSS, muteOnFocusLoss);
+    settings.setValue(SER_APOLLOCLIPBOARDSYNC, apolloClipboardSync);
     settings.setValue(SER_ENABLEMIC, enableMicrophone);
     settings.setValue(SER_MICAEC, micEchoCancellation);
     settings.setValue(SER_MICNS, micNoiseSuppression);

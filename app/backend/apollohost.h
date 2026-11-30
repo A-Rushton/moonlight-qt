@@ -37,6 +37,9 @@ public:
     uint32_t permissions() const { return m_Permissions; }
     bool has(uint32_t permission) const { return m_IsApollo && (m_Permissions & permission) == permission; }
 
+    bool canSetHostClipboard() const { return has(ClipboardSet) && hasAny(ViewStreams | LaunchApps); }
+    bool canReadHostClipboard() const { return has(ClipboardRead) && hasAny(ViewStreams | LaunchApps); }
+
     // Remote Input and Terminate: tools Apollo adds to the app list, not things to stream.
     // Its Virtual Display entry is excluded because it's the usual way to stream the desktop.
     static bool isUtilityApp(const QString& appUuid);

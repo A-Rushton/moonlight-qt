@@ -225,6 +225,7 @@ SOURCES += \
     streaming/input/keyboard.cpp \
     streaming/input/mouse.cpp \
     streaming/input/reltouch.cpp \
+    streaming/clipboardsync.cpp \
     streaming/session.cpp \
     streaming/audio/audio.cpp \
     streaming/audio/micechocanceller.cpp \
@@ -269,6 +270,8 @@ HEADERS += \
     settings/microphonedevices.h \
     settings/miclevelmonitor.h \
     streaming/input/input.h \
+    streaming/clipboardsync.h \
+    streaming/clipboardsyncpolicy.h \
     streaming/session.h \
     streaming/audio/micdownmix.h \
     streaming/audio/micechocanceller.h \

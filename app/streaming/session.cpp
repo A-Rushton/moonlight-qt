@@ -30,6 +30,7 @@
 #define SDL_CODE_GAMECONTROLLER_SET_CONTROLLER_LED 104
 #define SDL_CODE_GAMECONTROLLER_SET_ADAPTIVE_TRIGGERS 105
 #define SDL_CODE_MIC_MESSAGE 106
+#define SDL_CODE_CLIPBOARD_FROM_HOST 107
 
 #define MIC_MESSAGE_DURATION_MS 5000
 
@@ -2117,6 +2118,15 @@ void Session::exec()
     // The microphone stream exists only after LiStartConnection() succeeds
     startMicrophone();
 
+    if (m_Preferences->apolloClipboardSync) {
+        m_ClipboardSync.reset(ClipboardSync::create(m_Computer, SDL_CODE_CLIPBOARD_FROM_HOST));
+
+        // The window may already have focus, so no focus event will trigger the first send
+        if (m_ClipboardSync && (SDL_GetWindowFlags(m_Window) & SDL_WINDOW_INPUT_FOCUS)) {
+            m_ClipboardSync->onFocusGained();
+        }
+    }
+
     // Switch to async logging mode when we enter the SDL loop
     StreamUtils::enterAsyncLoggingMode();
 
@@ -2201,6 +2211,12 @@ void Session::exec()
             case SDL_CODE_MIC_MESSAGE:
                 // Displayed by updateMicMessage()
                 break;
+            case SDL_CODE_CLIPBOARD_FROM_HOST:
+                // May arrive after a previous session ended
+                if (m_ClipboardSync) {
+                    m_ClipboardSync->applyHostText();
+                }
+                break;
             default:
                 SDL_assert(false);
             }
@@ -2214,12 +2230,18 @@ void Session::exec()
                     m_AudioMuted = true;
                 }
                 m_InputHandler->notifyFocusLost();
+                if (m_ClipboardSync) {
+                    m_ClipboardSync->onFocusLost();
+                }
                 break;
             case SDL_WINDOWEVENT_FOCUS_GAINED:
                 if (m_Preferences->muteOnFocusLoss) {
                     m_AudioMuted = false;
                 }
                 m_InputHandler->notifyFocusGained();
+                if (m_ClipboardSync) {
+                    m_ClipboardSync->onFocusGained();
+                }
                 break;
             case SDL_WINDOWEVENT_LEAVE:
                 m_InputHandler->notifyMouseLeave();
@@ -2484,6 +2506,10 @@ void Session::exec()
     }
 
 DispatchDeferredCleanup:
+    if (m_ClipboardSync) {
+        m_ClipboardSync->onStreamEnding();
+        m_ClipboardSync.reset();
+    }
     // Stop capturing immediately; this must happen before LiStopConnection()
     stopMicrophone();
 

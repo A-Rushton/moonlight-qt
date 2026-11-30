@@ -178,6 +178,13 @@ public:
     QImage
     getBoxArt(int appId);
 
+    // Apollo extension; throws QtNetworkReplyException if the host refuses
+    QString
+    getClipboardText(int timeoutMs);
+
+    void
+    setClipboardText(const QString& text);
+
     static
     QVector<NvDisplayMode>
     getDisplayModeList(QString serverInfo);
@@ -193,7 +200,8 @@ private:
                    QString command,
                    QString arguments,
                    int timeoutMs,
-                   NvLogLevel logLevel);
+                   NvLogLevel logLevel,
+                   const QByteArray* postBody = nullptr);
 
     NvAddress m_Address;
     QNetworkAccessManager* m_Nam;

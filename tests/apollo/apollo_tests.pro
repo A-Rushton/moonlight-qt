@@ -14,6 +14,7 @@ SOURCES += \
 
 HEADERS += \
     $$APP_DIR/backend/apollohost.h \
-    $$APP_DIR/backend/nvapp.h
+    $$APP_DIR/backend/nvapp.h \
+    $$APP_DIR/streaming/clipboardsyncpolicy.h
 
 INCLUDEPATH += $$APP_DIR

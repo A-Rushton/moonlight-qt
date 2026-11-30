@@ -159,6 +159,7 @@ public:
     Q_PROPERTY(AppListMode appListMode MEMBER appListMode NOTIFY appListModeChanged)
     Q_PROPERTY(bool swapMouseButtons MEMBER swapMouseButtons NOTIFY mouseButtonsChanged)
     Q_PROPERTY(bool muteOnFocusLoss MEMBER muteOnFocusLoss NOTIFY muteOnFocusLossChanged)
+    Q_PROPERTY(bool apolloClipboardSync MEMBER apolloClipboardSync NOTIFY apolloClipboardSyncChanged)
     Q_PROPERTY(bool enableMicrophone MEMBER enableMicrophone NOTIFY enableMicrophoneChanged)
     Q_PROPERTY(bool micEchoCancellation MEMBER micEchoCancellation NOTIFY micEchoCancellationChanged)
     Q_PROPERTY(bool micNoiseSuppression MEMBER micNoiseSuppression NOTIFY micNoiseSuppressionChanged)
@@ -196,6 +197,7 @@ public:
     bool showPerformanceOverlay;
     bool swapMouseButtons;
     bool muteOnFocusLoss;
+    bool apolloClipboardSync;
     bool enableMicrophone;
     bool micEchoCancellation;
     bool micNoiseSuppression;
@@ -249,6 +251,7 @@ signals:
     void showPerformanceOverlayChanged();
     void mouseButtonsChanged();
     void muteOnFocusLossChanged();
+    void apolloClipboardSyncChanged();
     void enableMicrophoneChanged();
     void micEchoCancellationChanged();
     void micNoiseSuppressionChanged();

@@ -1,5 +1,6 @@
 #include "backend/apollohost.h"
 #include "backend/nvapp.h"
+#include "streaming/clipboardsyncpolicy.h"
 
 #include <QtTest>
 
@@ -101,6 +102,8 @@ private slots:
         QVERIFY(info.missingFor(ApolloHostInfo::Action::Resume).isEmpty());
         QVERIFY(info.missingFor(ApolloHostInfo::Action::Quit).isEmpty());
         QVERIFY(info.missingInput().isEmpty());
+        QVERIFY(info.canSetHostClipboard());
+        QVERIFY(info.canReadHostClipboard());
     }
 
     void missingFor_launchWithDefaultPermissions_namesLaunchApps()
@@ -161,6 +164,25 @@ private slots:
 
         QVERIFY(message.contains("Check this device's permissions"));
         QVERIFY(message.contains("Device Management"));
+    }
+
+    void canSetHostClipboard_withoutStreamPermission_isFalse()
+    {
+        // Apollo also requires View Streams or Launch Apps for the clipboard endpoints
+        uint32_t permissions = ApolloHostInfo::ClipboardSet | ApolloHostInfo::ClipboardRead | ApolloHostInfo::ListApps;
+        ApolloHostInfo info = ApolloHostInfo::fromServerInfo(serverInfo(permissionXml(permissions)), true);
+
+        QVERIFY(!info.canSetHostClipboard());
+        QVERIFY(!info.canReadHostClipboard());
+    }
+
+    void canSetHostClipboard_setOnly_cannotRead()
+    {
+        uint32_t permissions = k_ApolloDefault | ApolloHostInfo::ClipboardSet;
+        ApolloHostInfo info = ApolloHostInfo::fromServerInfo(serverInfo(permissionXml(permissions)), true);
+
+        QVERIFY(info.canSetHostClipboard());
+        QVERIFY(!info.canReadHostClipboard());
     }
 
     void equality_differentPermissions_isNotEqual()
@@ -285,6 +307,75 @@ private slots:
     {
         // The app list must count as changed so the newly learned UUID gets saved
         QVERIFY(app(1, "Remote Input", QString()) != app(1, "Remote Input", k_RemoteInputUuid));
+    }
+
+    void shouldPush_newText_isTrue()
+    {
+        ClipboardSyncPolicy policy;
+
+        QVERIFY(policy.shouldPush("hello"));
+    }
+
+    void shouldPush_emptyText_isFalse()
+    {
+        ClipboardSyncPolicy policy;
+
+        QVERIFY(!policy.shouldPush(QString()));
+    }
+
+    void shouldPush_textAlreadySynced_isFalse()
+    {
+        ClipboardSyncPolicy policy;
+        policy.noteSynced("hello");
+
+        QVERIFY(!policy.shouldPush("hello"));
+        QVERIFY(policy.shouldPush("hello again"));
+    }
+
+    void shouldPush_textOverSizeLimit_isFalse()
+    {
+        ClipboardSyncPolicy policy;
+
+        QVERIFY(policy.shouldPush(QString(ClipboardSyncPolicy::k_MaxBytes, 'a')));
+        QVERIFY(!policy.shouldPush(QString(ClipboardSyncPolicy::k_MaxBytes + 1, 'a')));
+    }
+
+    void shouldPush_multibyteTextOverByteLimit_isFalse()
+    {
+        // The limit is on encoded bytes, not characters: each of these is 3 bytes in UTF-8
+        ClipboardSyncPolicy policy;
+
+        QVERIFY(!policy.shouldPush(QString(ClipboardSyncPolicy::k_MaxBytes / 2, QChar(0x20AC))));
+    }
+
+    void shouldApplyFromHost_differentText_isTrue()
+    {
+        ClipboardSyncPolicy policy;
+
+        QVERIFY(policy.shouldApplyFromHost("from host", "local"));
+    }
+
+    void shouldApplyFromHost_sameAsLocal_isFalse()
+    {
+        ClipboardSyncPolicy policy;
+
+        QVERIFY(!policy.shouldApplyFromHost("same", "same"));
+    }
+
+    void shouldApplyFromHost_emptyHostClipboard_doesNotClearLocal()
+    {
+        ClipboardSyncPolicy policy;
+
+        QVERIFY(!policy.shouldApplyFromHost(QString(), "local"));
+    }
+
+    void noteSynced_afterApplyingHostText_isNotPushedBack()
+    {
+        ClipboardSyncPolicy policy;
+        QVERIFY(policy.shouldApplyFromHost("from host", "local"));
+        policy.noteSynced("from host");
+
+        QVERIFY(!policy.shouldPush("from host"));
     }
 };
 

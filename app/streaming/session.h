@@ -10,6 +10,7 @@
 #include "video/decoder.h"
 #include "audio/renderers/renderer.h"
 #include "audio/microphone.h"
+#include "clipboardsync.h"
 #include "video/overlaymanager.h"
 
 #include <atomic>
@@ -304,6 +305,7 @@ private:
     Overlay::OverlayManager m_OverlayManager;
 
     std::unique_ptr<MicrophoneStream> m_Microphone;
+    std::unique_ptr<ClipboardSync> m_ClipboardSync;
     std::atomic<MicrophoneStream*> m_PublishedMicrophone{nullptr};
 
     // Opus maximum: 120 ms at 48 kHz
