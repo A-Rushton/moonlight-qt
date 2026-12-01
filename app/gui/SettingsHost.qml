@@ -38,6 +38,18 @@ Column {
                     }
                 }
             }
+
+            SettingsRow {
+                title: qsTr("Share clipboard with Apollo hosts")
+                hint: qsTr("Text you copy on this device is sent to the host when the stream gets focus, and the host's clipboard comes back when it loses focus. The host must grant this device Clipboard Set and Clipboard Read.")
+                control: DeskSwitch {
+                    id: apolloClipboardSync
+                    checked: StreamingPreferences.apolloClipboardSync
+                    onCheckedChanged: {
+                        StreamingPreferences.apolloClipboardSync = checked
+                    }
+                }
+            }
         }
     }
 }

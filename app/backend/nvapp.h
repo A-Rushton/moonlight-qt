@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QSettings>
+#include <QVector>
 
 class NvApp
 {
@@ -14,6 +15,7 @@ public:
                 name == other.name &&
                 hdrSupported == other.hdrSupported &&
                 isAppCollectorGame == other.isAppCollectorGame &&
+                uuid == other.uuid &&
                 hidden == other.hidden &&
                 directLaunch == other.directLaunch;
     }
@@ -33,8 +35,12 @@ public:
     void
     serialize(QSettings& settings) const;
 
+    // Carries client-side attributes from the known list onto a fresh list from the host
+    static QVector<NvApp> mergeClientAttributes(const QVector<NvApp>& known, QVector<NvApp> fresh);
+
     int id = 0;
     QString name;
+    QString uuid;
     bool hdrSupported = false;
     bool isAppCollectorGame = false;
     bool hidden = false;

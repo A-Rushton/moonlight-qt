@@ -1,6 +1,7 @@
 #pragma once
 
 #include "nvhttp.h"
+#include "apollohost.h"
 #include "nvaddress.h"
 
 #include <QThread>
@@ -100,6 +101,7 @@ public:
     int serverCodecModeSupport;
     QString gpuModel;
     bool isSupportedServerVersion;
+    ApolloHostInfo apolloHost;
 
     // Persisted traits
     NvAddress localAddress;

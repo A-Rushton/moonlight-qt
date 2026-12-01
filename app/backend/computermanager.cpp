@@ -674,7 +674,23 @@ private:
                 QWriteLocker lock(&m_Computer->lock);
                 m_Computer->pendingQuit = false;
             }
-            if (e.getStatusCode() == 599) {
+            ApolloHostInfo apolloHost;
+            QString hostName;
+            {
+                QReadLocker lock(&m_Computer->lock);
+                apolloHost = m_Computer->apolloHost;
+                hostName = m_Computer->name;
+            }
+
+            if (e.getStatusCode() == 403 && apolloHost.isApollo()) {
+                emit quitAppFailed(apolloHost.permissionDeniedMessage(ApolloHostInfo::Action::Quit, hostName));
+            }
+            else if (e.getStatusCode() == 599 && apolloHost.isApollo()) {
+                // Apollo lets any client with Launch Apps quit, so this isn't an ownership problem
+                emit quitAppFailed(tr("%1 accepted the quit request but still reports an app running. "
+                                      "Wait a few seconds and try again. If it persists, restart the Apollo service on the host.").arg(hostName));
+            }
+            else if (e.getStatusCode() == 599) {
                 // 599 is a special code we make a custom message for
                 emit quitAppFailed(tr("The running game wasn't started by this PC. "
                                       "You must quit the game on the host PC manually or use the device that originally started the game."));

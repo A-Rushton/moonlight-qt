@@ -203,6 +203,7 @@ SOURCES += \
     main.cpp \
     backend/computerseeker.cpp \
     backend/identitymanager.cpp \
+    backend/apollohost.cpp \
     backend/nvcomputer.cpp \
     backend/nvhttp.cpp \
     backend/nvpairingmanager.cpp \
@@ -224,6 +225,7 @@ SOURCES += \
     streaming/input/keyboard.cpp \
     streaming/input/mouse.cpp \
     streaming/input/reltouch.cpp \
+    streaming/clipboardsync.cpp \
     streaming/session.cpp \
     streaming/audio/audio.cpp \
     streaming/audio/micechocanceller.cpp \
@@ -253,6 +255,7 @@ HEADERS += \
     utils.h \
     backend/computerseeker.h \
     backend/identitymanager.h \
+    backend/apollohost.h \
     backend/nvcomputer.h \
     backend/nvhttp.h \
     backend/nvpairingmanager.h \
@@ -267,6 +270,8 @@ HEADERS += \
     settings/microphonedevices.h \
     settings/miclevelmonitor.h \
     streaming/input/input.h \
+    streaming/clipboardsync.h \
+    streaming/clipboardsyncpolicy.h \
     streaming/session.h \
     streaming/audio/micdownmix.h \
     streaming/audio/micechocanceller.h \
